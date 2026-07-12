@@ -7,6 +7,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import type { UserRole } from "@/types/domain";
+import { UnauthorizedError } from "@/lib/errors";
 
 export const SESSION_COOKIE = "transitops_session";
 const ALG = "HS256";
@@ -76,9 +77,6 @@ export async function getSession(): Promise<SessionPayload | null> {
 /** Like getSession but throws Unauthorized — for route handlers that require auth. */
 export async function requireSession(): Promise<SessionPayload> {
   const session = await getSession();
-  if (!session) {
-    const { UnauthorizedError } = await import("@/lib/errors");
-    throw new UnauthorizedError();
-  }
+  if (!session) throw new UnauthorizedError();
   return session;
 }

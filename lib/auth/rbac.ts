@@ -8,6 +8,7 @@
  * This module is import-safe from the Edge/proxy runtime: no pg, no node-only APIs.
  */
 import type { UserRole } from "@/types/domain";
+import { ForbiddenError } from "@/lib/errors";
 
 /** The app's protected resource areas. */
 export type Resource =
@@ -101,10 +102,7 @@ export function requireAccess(
 ): void {
   const has = MATRIX[role][resource];
   const ok = level === "write" ? has === "write" : has !== "none";
-  if (!ok) {
-    // Import lazily to avoid any pg transitive pull into the proxy bundle.
-    throw new (require("@/lib/errors").ForbiddenError)();
-  }
+  if (!ok) throw new ForbiddenError();
 }
 
 // ---- Route mapping: URL path → resource + required level, for proxy.ts ----
