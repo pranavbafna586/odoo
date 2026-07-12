@@ -111,7 +111,7 @@ export function DriverFormDialog({ open, onOpenChange, driver, onSaved }: Props)
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Full name" htmlFor="fn" error={errors.full_name} className="col-span-2">
             <Input id="fn" value={form.full_name} onChange={(e) => set("full_name", e.target.value)} aria-invalid={!!errors.full_name} />
           </Field>
