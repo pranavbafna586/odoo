@@ -1,16 +1,31 @@
 import { requireSession } from "@/lib/auth/session";
-import { ROLE_LABELS } from "@/types/domain";
+import { getDashboardKpis, getVehicleStatusBreakdown } from "@/lib/repositories/analytics.repo";
+import { listTrips } from "@/lib/repositories/trip.repo";
+import { listVehicles } from "@/lib/repositories/vehicle.repo";
+import { DashboardClient } from "@/components/analytics/dashboard-client";
 
-// Placeholder — the real dashboard (KPIs, charts) arrives in Milestone 9.
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
   const session = await requireSession();
+  const [kpis, breakdown, trips, vehicles] = await Promise.all([
+    getDashboardKpis(),
+    getVehicleStatusBreakdown(),
+    listTrips(),
+    listVehicles(),
+  ]);
+
+  // Regions for the filter dropdown, derived from the fleet.
+  const regions = Array.from(new Set(vehicles.map((v) => v.region).filter(Boolean))) as string[];
+
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
-      <p className="text-muted-foreground mt-1">
-        Signed in as <strong>{session.name}</strong> ·{" "}
-        {ROLE_LABELS[session.role]} · {session.email}
-      </p>
-    </div>
+    <DashboardClient
+      name={session.name}
+      kpis={kpis}
+      breakdown={breakdown}
+      recentTrips={trips.slice(0, 8)}
+      vehicles={vehicles}
+      regions={regions}
+    />
   );
 }
