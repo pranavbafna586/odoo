@@ -81,6 +81,26 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* ---- DOMAIN STATUS TOKENS (§6) — the whole app reads these, nothing else ---- */
+  --status-available: oklch(0.72 0.17 150); /* green  */
+  --status-on-trip:   oklch(0.62 0.19 250); /* blue   */
+  --status-in-shop:   oklch(0.75 0.17 70);  /* amber  */
+  --status-retired:   oklch(0.58 0.22 25);  /* red    */
+  --status-off-duty:  oklch(0.65 0.02 260); /* slate  */
+  --status-suspended: oklch(0.58 0.22 25);
+  --status-draft:     oklch(0.70 0.02 260);
+  --status-dispatched: oklch(0.62 0.19 250);
+  --status-completed: oklch(0.72 0.17 150);
+  --status-cancelled: oklch(0.58 0.22 25);
+  --status-scheduled: oklch(0.70 0.02 260);
+  --status-in-progress: oklch(0.75 0.17 70);
+
+  /* brand accent — amber, used for the active nav border + logo mark */
+  --brand: oklch(0.75 0.16 70);
+
+  --sidebar-w: 220px;
+  --topbar-h: 56px;
 }
 
 .dark {
@@ -115,6 +135,21 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  /* Status tokens tuned brighter for dark backgrounds. */
+  --status-available: oklch(0.78 0.17 150);
+  --status-on-trip:   oklch(0.70 0.18 250);
+  --status-in-shop:   oklch(0.80 0.16 75);
+  --status-retired:   oklch(0.65 0.21 25);
+  --status-off-duty:  oklch(0.60 0.02 260);
+  --status-suspended: oklch(0.65 0.21 25);
+  --status-draft:     oklch(0.62 0.02 260);
+  --status-dispatched: oklch(0.70 0.18 250);
+  --status-completed: oklch(0.78 0.17 150);
+  --status-cancelled: oklch(0.65 0.21 25);
+  --status-scheduled: oklch(0.62 0.02 260);
+  --status-in-progress: oklch(0.80 0.16 75);
+  --brand: oklch(0.80 0.15 75);
 }
 
 @layer base {
@@ -123,8 +158,596 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   html {
     @apply font-sans;
+  }
+  /* Custom scrollbar — subtle, matches the muted palette. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+    border-radius: 999px;
+    border: 2px solid var(--background);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--muted-foreground) 50%, transparent);
+  }
+}
+
+/* ---- 3. COMPONENT CLASSES ---- */
+@layer components {
+  /* --- Login split screen --- */
+  .login-shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100dvh;
+  }
+  @media (max-width: 900px) {
+    .login-shell {
+      grid-template-columns: 1fr;
+    }
+    .login-brand {
+      display: none;
+    }
+  }
+  .login-brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3rem;
+    color: oklch(0.98 0 0);
+    background:
+      radial-gradient(120% 120% at 0% 0%, oklch(0.32 0.06 260) 0%, transparent 55%),
+      radial-gradient(100% 100% at 100% 100%, oklch(0.30 0.10 250) 0%, transparent 50%),
+      oklch(0.17 0.02 260);
+    overflow: hidden;
+  }
+  .login-brand::after {
+    /* faint grid texture */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(oklch(1 0 0 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(1 0 0 / 4%) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(120% 120% at 30% 20%, black 0%, transparent 75%);
+    pointer-events: none;
+  }
+  .login-brand > * {
+    position: relative;
+    z-index: 1;
+  }
+  .login-form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--background);
+  }
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand-glyph {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.55rem;
+    background: var(--brand);
+    color: oklch(0.2 0.02 70);
+    font-weight: 800;
+  }
+  .demo-account {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    font-size: 0.8125rem;
+    text-align: left;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .demo-account:hover {
+    border-color: var(--brand);
+    background: color-mix(in oklch, var(--brand) 8%, var(--card));
+  }
+
+  /* ===================================================================
+     STATUS BADGE — ONE component for every status enum. TSX sets
+     data-status; CSS does the rest. Never per-status color logic in JSX.
+     =================================================================== */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.6875rem; /* 11px */
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--_c);
+    background: color-mix(in oklch, var(--_c) 14%, transparent);
+    border: 1px solid color-mix(in oklch, var(--_c) 30%, transparent);
+  }
+  .status-badge::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--_c);
+  }
+  .status-badge[data-status="AVAILABLE"]  { --_c: var(--status-available); }
+  .status-badge[data-status="ON_TRIP"]    { --_c: var(--status-on-trip); }
+  .status-badge[data-status="IN_SHOP"]    { --_c: var(--status-in-shop); }
+  .status-badge[data-status="RETIRED"]    { --_c: var(--status-retired); }
+  .status-badge[data-status="OFF_DUTY"]   { --_c: var(--status-off-duty); }
+  .status-badge[data-status="SUSPENDED"]  { --_c: var(--status-suspended); }
+  .status-badge[data-status="DRAFT"]      { --_c: var(--status-draft); }
+  .status-badge[data-status="DISPATCHED"] { --_c: var(--status-dispatched); }
+  .status-badge[data-status="COMPLETED"]  { --_c: var(--status-completed); }
+  .status-badge[data-status="CANCELLED"]  { --_c: var(--status-cancelled); }
+  .status-badge[data-status="SCHEDULED"]  { --_c: var(--status-scheduled); }
+  .status-badge[data-status="IN_PROGRESS"]{ --_c: var(--status-in-progress); }
+
+  /* ===================================================================
+     APP SHELL — sidebar 220px fixed, content scrolls independently.
+     =================================================================== */
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100dvh;
+  }
+  @media (max-width: 768px) {
+    .app-shell {
+      grid-template-columns: 1fr;
+    }
+    .app-sidebar {
+      display: none;
+    }
+  }
+
+  .app-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar);
+    border-right: 1px solid var(--sidebar-border);
+    padding: 0.75rem;
+    gap: 0.25rem;
+  }
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.5rem 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.7rem; /* generous vertical rhythm */
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sidebar-foreground);
+    border-left: 2px solid transparent;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .nav-item:hover {
+    background: color-mix(in oklch, var(--sidebar-foreground) 6%, transparent);
+  }
+  .nav-item[data-active="true"] {
+    background: color-mix(in oklch, var(--brand) 12%, transparent);
+    border-left-color: var(--brand);
+    color: color-mix(in oklch, var(--brand) 55%, var(--sidebar-foreground));
+    font-weight: 600;
+  }
+  .nav-item svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+  }
+  .nav-item[data-readonly="true"] {
+    opacity: 0.85;
+  }
+  .nav-section-label {
+    padding: 0.75rem 0.7rem 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-foreground);
+  }
+
+  /* ---- Topbar ---- */
+  .app-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: var(--topbar-h);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 1.25rem;
+    background: color-mix(in oklch, var(--background) 82%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.1rem;
+    padding: 0 0.6rem;
+    min-width: 15rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    transition: border-color 0.15s ease;
+  }
+  .topbar-search:hover {
+    border-color: color-mix(in oklch, var(--brand) 40%, var(--border));
+  }
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--border);
+    background: var(--muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    font-family: var(--font-geist-mono, monospace);
+  }
+  .role-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: color-mix(in oklch, var(--brand) 14%, transparent);
+    color: color-mix(in oklch, var(--brand) 55%, var(--foreground));
+    border: 1px solid color-mix(in oklch, var(--brand) 28%, transparent);
+  }
+
+  /* ---- Page content wrapper ---- */
+  .page-content {
+    padding: 1.5rem 1.75rem 3rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .page-subtitle {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    margin-top: 0.15rem;
+  }
+
+  /* ===================================================================
+     KPI CARD
+     =================================================================== */
+  .kpi-card {
+    position: relative;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--_accent, var(--brand));
+    opacity: 0.9;
+  }
+  .kpi-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 0.35rem;
+    line-height: 1.1;
+  }
+  .kpi-hint {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    margin-top: 0.2rem;
+  }
+
+  /* ===================================================================
+     DATA TABLE
+     =================================================================== */
+  .data-table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    overflow: hidden;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .data-table thead th {
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted-foreground);
+    padding: 0.7rem 1rem;
+    background: color-mix(in oklch, var(--muted) 50%, var(--card));
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .data-table th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+  .data-table th.sortable:hover {
+    color: var(--foreground);
+  }
+  .data-table tbody td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+    vertical-align: middle;
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .data-table tbody tr {
+    transition: background 0.12s ease;
+  }
+  .data-table tbody tr:hover {
+    background: color-mix(in oklch, var(--muted) 40%, transparent);
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+  .empty-state svg {
+    width: 2.25rem;
+    height: 2.25rem;
+    opacity: 0.5;
+  }
+
+  /* ===================================================================
+     RULE VIOLATION BOX — the red dashed box from the wireframe (§5).
+     The single most demo-critical UI element.
+     =================================================================== */
+  .rule-violation {
+    border: 1.5px dashed var(--status-retired);
+    background: color-mix(in oklch, var(--status-retired) 8%, var(--card));
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    overflow: hidden;
+  }
+  .rule-violation-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--status-retired);
+    margin-bottom: 0.5rem;
+  }
+  .rule-violation-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--foreground);
+  }
+  .rule-violation-line .x {
+    color: var(--status-retired);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .rule-ok {
+    border: 1.5px solid color-mix(in oklch, var(--status-available) 40%, transparent);
+    background: color-mix(in oklch, var(--status-available) 8%, var(--card));
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: color-mix(in oklch, var(--status-available) 60%, var(--foreground));
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  /* Section card used across screens */
+  .surface {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+  }
+  .surface-header {
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Trip lifecycle stepper (§7.5) */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .step-dot {
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    font-size: 0.7rem;
+    background: var(--card);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .step[data-state="done"] .step-dot,
+  .step[data-state="current"] .step-dot {
+    color: oklch(0.98 0 0);
+  }
+  .step[data-state="done"] { color: var(--foreground); }
+  .step[data-state="current"] { color: var(--foreground); }
+  .step[data-state="done"] .step-dot { background: var(--status-completed); border-color: var(--status-completed); }
+  .step[data-state="current"] .step-dot { background: var(--status-on-trip); border-color: var(--status-on-trip); }
+  .step[data-state="cancelled"] .step-dot { background: var(--status-cancelled); border-color: var(--status-cancelled); color: oklch(0.98 0 0); }
+  .step-line {
+    width: 1.5rem;
+    height: 1.5px;
+    background: var(--border);
+  }
+  .step-line[data-filled="true"] { background: var(--status-completed); }
+
+  /* Live board trip card */
+  .trip-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    background: var(--card);
+    transition: border-color 0.15s ease;
+  }
+  .trip-card:hover { border-color: color-mix(in oklch, var(--status-on-trip) 40%, var(--border)); }
+  .trip-route {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  /* Expired-license treatment (Drivers screen, §7.4) */
+  .expiry-expired {
+    color: var(--status-retired);
+    font-weight: 600;
+  }
+  .tag-expired {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.05rem 0.35rem;
+    margin-left: 0.4rem;
+    border-radius: 0.3rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: oklch(0.98 0 0);
+    background: var(--status-retired);
+  }
+  /* Safety score meter */
+  .score-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .score-track {
+    width: 3.5rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--muted-foreground) 18%, transparent);
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  /* Horizontal bar breakdown (dashboard vehicle-status, top-costliest) */
+  .hbar-row {
+    display: grid;
+    grid-template-columns: 8rem 1fr 3rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .hbar-track {
+    height: 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--muted-foreground) 15%, transparent);
+    overflow: hidden;
+  }
+  .hbar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--_c, var(--brand));
+  }
+}
+
+/* ---- 4. UTILITIES ---- */
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
