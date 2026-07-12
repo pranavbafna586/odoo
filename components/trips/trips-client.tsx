@@ -274,7 +274,7 @@ export function TripsClient({ initialTrips, initialVehicles, initialDrivers, can
               <LifecycleStepper status="DRAFT" />
             </div>
             <div className="p-4 space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Source" htmlFor="src">
                   <Input id="src" value={form.source} onChange={(e) => set("source", e.target.value)} placeholder="Mumbai Depot" />
                 </Field>
