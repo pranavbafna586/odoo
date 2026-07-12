@@ -2,6 +2,24 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+First, install the dependencies:
+
+```bash
+npm i
+```
+
+Then set up PostgreSQL for the app:
+
+1. Make sure PostgreSQL is running locally on port 5432.
+2. Create the database:
+   - from PowerShell: `createdb -h localhost -p 5432 -U postgres transitops`
+   - or in `psql`: `CREATE DATABASE transitops;`
+   - or use pgAdmin to create a database named `transitops`
+3. Keep your connection string pointing at that database in `.env.local`:
+   - `DATABASE_URL=postgresql://postgres:9850@localhost:5432/transitops`
+4. Initialize the schema and demo data:
+   - `npm run db:reset`
+
 First, run the development server:
 
 ```bash
